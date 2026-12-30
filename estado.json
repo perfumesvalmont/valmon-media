@@ -23,5 +23,10 @@
   "estado": "publicado",
   "detalle": "18134149813910205",
   "hora": "2026-12-30T21:01:35+00:00"
+ },
+ "2026-12-30-guardar:facebook": {
+  "estado": "intento",
+  "detalle": "1672780021260786",
+  "hora": "2026-12-30T21:01:43+00:00"
  }
 }
