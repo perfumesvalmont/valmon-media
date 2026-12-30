@@ -5,7 +5,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import publicar as p
 
 AHORA = dt.datetime(2027, 1, 2, 15, 0, tzinfo=dt.timezone.utc)
-ENV = {"META_PAGE_TOKEN": "t", "IG_USER_ID": "ig", "FB_PAGE_ID": "fb"}
+ENV = {"META_TOKEN": "t", "IG_USER_ID": "ig", "FB_PAGE_ID": "fb"}
 
 class T(unittest.TestCase):
     def setUp(self):
@@ -18,7 +18,7 @@ class T(unittest.TestCase):
         self.llamadas.append((url, datos))
         if self.falla and self.falla in url: raise p.Fallo("x")
         if "status_code" in url: return {"status_code": "FINISHED"}
-        return {"id": "1", "video_id": "2", "upload_url": "https://up", "success": True, "post_id": "9"}
+        return {"id": "1", "access_token": "k", "video_id": "2", "upload_url": "https://up", "success": True, "post_id": "9"}
     def ir(self, items, estado=None):
         (self.d/"cola.json").write_text(json.dumps(items))
         (self.d/"estado.json").write_text(json.dumps(estado or {}))

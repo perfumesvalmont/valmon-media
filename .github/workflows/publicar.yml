@@ -3,6 +3,12 @@ on:
   schedule:
     - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
+    inputs:
+      modo:
+        description: "probar = solo controla la conexión, no publica"
+        type: choice
+        options: [probar, publicar]
+        default: probar
 permissions:
   contents: write
 concurrency:
@@ -14,11 +20,13 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - run: |
+      - name: Publicar
+        run: |
           git config user.name "Valmon publicador"
           git config user.email "noreply@github.com"
-          python3 publicar.py
+          python3 publicar.py "$MODO"
         env:
-          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
-          IG_USER_ID: ${{ secrets.IG_USER_ID }}
-          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          MODO: ${{ inputs.modo || 'publicar' }}
+          META_TOKEN: ${{ secrets.META_TOKEN }}
+          IG_USER_ID: "17841459424727305"
+          FB_PAGE_ID: "1434677839738885"

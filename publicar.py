@@ -1,7 +1,7 @@
 """Publicador de Valmon: Instagram y Facebook con la API oficial de Meta.
 
 Lee cola.json, publica lo que ya venció y anota el resultado en estado.json.
-Sin dependencias. Secretos (solo en GitHub Secrets): META_PAGE_TOKEN, IG_USER_ID, FB_PAGE_ID.
+Sin dependencias. La única clave es META_TOKEN y vive solo en GitHub Secrets.
 
 Contra duplicados: antes de publicar se guarda y se sube un "intento". Si una corrida se corta
 a la mitad, ese ítem queda "revisar" y NO se repite solo.
@@ -37,8 +37,32 @@ def pedir(url, datos=None, cabeceras=None):
         raise Fallo(f"sin conexión: {getattr(e, 'reason', e)}") from None
 
 
+_pagina = {}
+
+
+def clave():
+    """La clave de la página se pide a Meta con la del usuario técnico; nunca se guarda ni se imprime."""
+    if "k" not in _pagina:
+        r = pedir(f"{GRAPH}/{os.environ['FB_PAGE_ID']}?fields=access_token", None,
+                  {"Authorization": "Bearer " + os.environ["META_TOKEN"].strip()})
+        if not r.get("access_token"):
+            raise Fallo("Meta no dio acceso a la página")
+        _pagina["k"] = r["access_token"]
+        if os.environ.get("GITHUB_ACTIONS"):
+            print("::add-mask::" + r["access_token"], flush=True)
+    return _pagina["k"]
+
+
 def token():
-    return {"Authorization": "Bearer " + os.environ["META_PAGE_TOKEN"]}
+    return {"Authorization": "Bearer " + clave()}
+
+
+def probar():
+    """Controla la conexión sin publicar nada."""
+    p = pedir(f"{GRAPH}/{os.environ['FB_PAGE_ID']}?fields=name", None, token())
+    i = pedir(f"{GRAPH}/{os.environ['IG_USER_ID']}?fields=username", None, token())
+    c = pedir(f"{GRAPH}/{os.environ['IG_USER_ID']}/content_publishing_limit?fields=quota_usage,config", None, token())
+    print("Facebook:", p["name"], "| Instagram:", i["username"], "| cupo:", json.dumps(c.get("data")))
 
 
 def post(ruta, **d):
@@ -91,7 +115,7 @@ def preparar_fb(it):
         return post(f"{pag}/photos", url=BASE + it["archivo"], published="false")["id"]
     borde = "video_stories" if it["tipo"] == "historia" else "video_reels"
     v = post(f"{pag}/{borde}", upload_phase="start")
-    pedir(v["upload_url"], {}, {"Authorization": "OAuth " + os.environ["META_PAGE_TOKEN"],
+    pedir(v["upload_url"], {}, {"Authorization": "OAuth " + clave(),
                                 "file_url": BASE + it["archivo"]})
     return v["video_id"]
 
@@ -169,4 +193,10 @@ def correr(ahora=None):
 
 
 if __name__ == "__main__":
+    if "probar" in sys.argv:
+        try:
+            probar()
+        except Fallo as e:
+            sys.exit(f"No conecta: {e}")
+        sys.exit(0)
     sys.exit(1 if correr() else 0)
