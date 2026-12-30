@@ -1,0 +1,172 @@
+"""Publicador de Valmon: Instagram y Facebook con la API oficial de Meta.
+
+Lee cola.json, publica lo que ya venció y anota el resultado en estado.json.
+Sin dependencias. Secretos (solo en GitHub Secrets): META_PAGE_TOKEN, IG_USER_ID, FB_PAGE_ID.
+
+Contra duplicados: antes de publicar se guarda y se sube un "intento". Si una corrida se corta
+a la mitad, ese ítem queda "revisar" y NO se repite solo.
+"""
+import datetime as dt, json, os, re, subprocess, sys, time
+import urllib.error, urllib.parse, urllib.request
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent
+GRAPH = os.environ.get("GRAPH_URL", "https://graph.facebook.com/v24.0")
+BASE = "https://raw.githubusercontent.com/perfumesvalmont/valmon-media/main/"
+MAX_ATRASO_H = 6
+ESPERA = float(os.environ.get("ESPERA_SEG", "10"))
+
+
+class Fallo(Exception):
+    pass
+
+
+def pedir(url, datos=None, cabeceras=None):
+    cuerpo = urllib.parse.urlencode(datos).encode() if datos is not None else None
+    r = urllib.request.Request(url, data=cuerpo, headers=cabeceras or {})
+    try:
+        with urllib.request.urlopen(r, timeout=120) as f:
+            return json.loads(f.read() or b"{}")
+    except urllib.error.HTTPError as e:
+        try:
+            msg = json.loads(e.read())["error"]["message"]
+        except Exception:
+            msg = "respuesta no esperada"
+        raise Fallo(f"HTTP {e.code}: {msg}") from None
+    except (urllib.error.URLError, TimeoutError) as e:
+        raise Fallo(f"sin conexión: {getattr(e, 'reason', e)}") from None
+
+
+def token():
+    return {"Authorization": "Bearer " + os.environ["META_PAGE_TOKEN"]}
+
+
+def post(ruta, **d):
+    return pedir(f"{GRAPH}/{ruta}", d, token())
+
+
+def hay_stock(p):
+    """True si la web dice que hay stock y el precio es el del diseño."""
+    r = urllib.request.Request(p["url"], headers={"User-Agent": "Mozilla/5.0 ValmonPublicador"})
+    try:
+        html = urllib.request.urlopen(r, timeout=60).read().decode("utf8", "replace")
+    except Exception as e:
+        raise Fallo(f"no pude leer el stock: {e}") from None
+    disp = re.search(r'"availability"\s*:\s*"[^"]*/(\w+)"', html)
+    precio = re.search(r'"price"\s*:\s*"?([\d.]+)', html)
+    if not disp or not precio:
+        raise Fallo("la web no muestra stock o precio")
+    if disp[1] != "InStock":
+        return False, "sin stock"
+    if float(precio[1]) != float(p["precio"]):
+        return False, f"cambió el precio a {precio[1]}"
+    return True, ""
+
+
+def preparar_ig(it):
+    d = {"media_type": "STORIES" if it["tipo"] == "historia" else "REELS"}
+    d["video_url" if it["archivo"].endswith(".mp4") else "image_url"] = BASE + it["archivo"]
+    if it["tipo"] == "reel":
+        d["caption"] = it["texto"]
+        if it.get("portada"):
+            d["cover_url"] = BASE + it["portada"]
+    c = post(f"{os.environ['IG_USER_ID']}/media", **d)["id"]
+    for _ in range(40):
+        e = pedir(f"{GRAPH}/{c}?fields=status_code,status", None, token())
+        if e["status_code"] == "FINISHED":
+            return c
+        if e["status_code"] in ("ERROR", "EXPIRED"):
+            raise Fallo(f"Instagram rechazó el archivo: {e.get('status')}")
+        time.sleep(ESPERA)
+    raise Fallo("Instagram no terminó de procesar el archivo")
+
+
+def confirmar_ig(it, c):
+    return post(f"{os.environ['IG_USER_ID']}/media_publish", creation_id=c)["id"]
+
+
+def preparar_fb(it):
+    pag = os.environ["FB_PAGE_ID"]
+    if it["archivo"].endswith(".jpg"):
+        return post(f"{pag}/photos", url=BASE + it["archivo"], published="false")["id"]
+    borde = "video_stories" if it["tipo"] == "historia" else "video_reels"
+    v = post(f"{pag}/{borde}", upload_phase="start")
+    pedir(v["upload_url"], {}, {"Authorization": "OAuth " + os.environ["META_PAGE_TOKEN"],
+                                "file_url": BASE + it["archivo"]})
+    return v["video_id"]
+
+
+def confirmar_fb(it, c):
+    pag = os.environ["FB_PAGE_ID"]
+    if it["archivo"].endswith(".jpg"):
+        r = post(f"{pag}/photo_stories", photo_id=c)
+    elif it["tipo"] == "historia":
+        r = post(f"{pag}/video_stories", upload_phase="finish", video_id=c)
+    else:
+        r = post(f"{pag}/video_reels", upload_phase="finish", video_id=c,
+                 video_state="PUBLISHED", description=it["texto"])
+    if not r.get("success", True):
+        raise Fallo("Facebook no confirmó la publicación")
+    return r.get("post_id", c)
+
+
+REDES = {"instagram": (preparar_ig, confirmar_ig), "facebook": (preparar_fb, confirmar_fb)}
+
+
+def guardar(estado):
+    (RAIZ / "estado.json").write_text(json.dumps(estado, indent=1, ensure_ascii=False) + "\n", "utf8")
+    if os.environ.get("GITHUB_ACTIONS"):
+        g = lambda *a: subprocess.run(["git", "-C", str(RAIZ), *a], check=True)
+        g("add", "estado.json")
+        if subprocess.run(["git", "-C", str(RAIZ), "diff", "--cached", "--quiet"]).returncode:
+            g("commit", "-qm", "Estado de publicaciones")
+            g("pull", "-q", "--rebase")
+            g("push", "-q")
+
+
+def correr(ahora=None):
+    ahora = ahora or dt.datetime.now(dt.timezone.utc)
+    cola = json.loads((RAIZ / "cola.json").read_text("utf8"))
+    estado = json.loads((RAIZ / "estado.json").read_text("utf8"))
+    malos = 0
+    for it in cola:
+        cuando = dt.datetime.fromisoformat(it["cuando"])
+        if not it.get("aprobado") or cuando > ahora:
+            continue
+        for red in it["redes"]:
+            k = f"{it['id']}:{red}"
+            previo = estado.get(k)
+            if previo:
+                if previo["estado"] == "intento":
+                    previo.update(estado="revisar", detalle="se cortó a mitad: mirar la cuenta antes de repetir")
+                    guardar(estado); malos += 1
+                continue
+
+            def anotar(e, detalle):
+                estado[k] = {"estado": e, "detalle": str(detalle), "hora": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
+                guardar(estado); print(k, e, detalle, flush=True)
+
+            if ahora - cuando > dt.timedelta(hours=MAX_ATRASO_H):
+                anotar("vencido", f"pasaron más de {MAX_ATRASO_H} h"); malos += 1
+                continue
+            preparar, confirmar = REDES[red]
+            try:
+                if it.get("producto"):
+                    ok, motivo = hay_stock(it["producto"])
+                    if not ok:
+                        anotar("frenado", motivo)
+                        continue
+                c = preparar(it)
+            except (Fallo, KeyError) as e:
+                anotar("fallo", e); malos += 1
+                continue
+            anotar("intento", c)
+            try:
+                anotar("publicado", confirmar(it, c))
+            except (Fallo, KeyError) as e:
+                anotar("revisar", e); malos += 1
+    return malos
+
+
+if __name__ == "__main__":
+    sys.exit(1 if correr() else 0)
