@@ -1,5 +1,44 @@
 [
  {
+  "id": "2026-12-30-amigo",
+  "tipo": "reel",
+  "archivo": "reels/amigo_voz.mp4",
+  "redes": [
+   "instagram",
+   "facebook"
+  ],
+  "cuando": "2026-12-30T11:00:00-03:00",
+  "aprobado": true,
+  "texto": "Todos tenemos un amigo que llega dos veces: primero el perfume, diez minutos después él 😂\nHermano, dejá algo para mañana.\nMandáselo al que se barniza 👇\n\n#perfumes #perfumesarabes #humorargentino"
+ },
+ {
+  "id": "2026-12-30-qahwa",
+  "tipo": "historia",
+  "archivo": "historias/06_Khamrah_Qahwa.jpg",
+  "redes": [
+   "instagram",
+   "facebook"
+  ],
+  "cuando": "2026-12-30T10:10:00-03:00",
+  "aprobado": true,
+  "producto": {
+   "url": "https://valmonperfumes.com/perfumes/khamrah-qahwa-cba791fe/",
+   "precio": 55500
+  }
+ },
+ {
+  "id": "2026-12-30-guardar",
+  "tipo": "reel",
+  "archivo": "reels/donde_no_guardar_voz.mp4",
+  "redes": [
+   "instagram",
+   "facebook"
+  ],
+  "cuando": "2026-12-30T18:00:00-03:00",
+  "aprobado": true,
+  "texto": "¿Tu perfume vive en el baño? Mudalo hoy 🚿❌\nEl calor, la humedad y la luz lo arruinan. En un cajón, fresco y oscuro, dura mucho más.\nGuardate el video y contame: ¿dónde lo tenés vos?\n\n#perfumes #perfumesarabes #tipsdeperfumes"
+ },
+ {
   "id": "2026-12-31-12y5",
   "tipo": "reel",
   "archivo": "reels/12y5_voz.mp4",
