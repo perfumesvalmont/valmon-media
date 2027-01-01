@@ -58,5 +58,10 @@
   "estado": "publicado",
   "detalle": "1707304541410740",
   "hora": "2027-01-01T03:41:54+00:00"
+ },
+ "2027-01-01-promesas:instagram": {
+  "estado": "intento",
+  "detalle": "17981176145980825",
+  "hora": "2027-01-01T14:02:38+00:00"
  }
 }
