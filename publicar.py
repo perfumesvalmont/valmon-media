@@ -82,7 +82,7 @@ def hay_stock(p):
         raise Fallo("la web no muestra stock o precio")
     if disp[1] != "InStock":
         return False, "sin stock"
-    if float(precio[1]) != float(p["precio"]):
+    if p.get("precio") and float(precio[1]) != float(p["precio"]):
         return False, f"cambió el precio a {precio[1]}"
     return True, ""
 
@@ -175,20 +175,32 @@ def correr(ahora=None):
                 continue
             preparar, confirmar = REDES[red]
             try:
-                if it.get("producto"):
-                    ok, motivo = hay_stock(it["producto"])
+                pr = it.get("producto") or []
+                faltan = []
+                for q in pr if isinstance(pr, list) else [pr]:
+                    ok, motivo = hay_stock(q)
                     if not ok:
-                        anotar("frenado", motivo)
-                        continue
+                        faltan.append(f"{q['url'].rstrip('/').split('/')[-1]}: {motivo}")
+                if faltan:
+                    anotar("frenado", "; ".join(faltan))
+                    continue
                 c = preparar(it)
             except (Fallo, KeyError) as e:
                 anotar("fallo", e); malos += 1
                 continue
             anotar("intento", c)
             try:
-                anotar("publicado", confirmar(it, c))
+                pub = confirmar(it, c)
+                anotar("publicado", pub)
             except (Fallo, KeyError) as e:
                 anotar("revisar", e); malos += 1
+                continue
+            if it.get("comentario"):  # si falla, el reel ya salió: solo se anota para dejarlo a mano
+                try:
+                    estado[k]["comentario"] = str(post(f"{pub}/comments", message=it["comentario"])["id"])
+                except (Fallo, KeyError) as e:
+                    estado[k]["comentario"] = f"a mano: {e}"
+                guardar(estado); print(k, "comentario", estado[k]["comentario"], flush=True)
     return malos
 
 

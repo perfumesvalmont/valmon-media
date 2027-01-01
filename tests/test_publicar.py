@@ -55,4 +55,15 @@ class T(unittest.TestCase):
                         ('"price":60000,"availability":"https://schema.org/InStock"', "frenado"), ("nada", "fallo")):
             with self.web(html): self.ir([self.item(producto=pr, redes=["instagram"])])
             self.assertEqual(self.est()["a:instagram"]["estado"], e)
+    def test_stock_varios_sin_precio(self):
+        prs = [{"url": "https://x/uno/"}, {"url": "https://x/dos/"}]
+        for est2, e in (("InStock", "publicado"), ("OutOfStock", "frenado")):
+            rs = [mock.Mock(**{"read.return_value": f'"price":1,"availability":"https://schema.org/{a}"'.encode()}) for a in ("InStock", est2)]
+            with mock.patch("urllib.request.urlopen", side_effect=rs): self.ir([self.item(producto=prs, redes=["instagram"])])
+            self.assertEqual(self.est()["a:instagram"]["estado"], e)
+    def test_comentario_no_rompe(self):
+        self.ir([self.item(tipo="reel", archivo="r.mp4", texto="t", comentario="c")])
+        self.assertEqual(sum("/comments" in u for u, _ in self.llamadas), 2)
+        self.falla = "/comments"; self.assertEqual(self.ir([self.item(tipo="reel", archivo="r.mp4", texto="t", comentario="c")]), 0)
+        e = self.est()["a:instagram"]; self.assertEqual(e["estado"], "publicado"); self.assertIn("a mano", e["comentario"])
 unittest.main()

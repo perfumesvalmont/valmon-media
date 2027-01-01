@@ -72,5 +72,181 @@
   ],
   "cuando": "2027-01-01T00:30:00-03:00",
   "aprobado": true
+ },
+ {
+  "id": "2027-01-01-promesas",
+  "tipo": "reel",
+  "archivo": "reels/promesas.mp4",
+  "redes": [
+   "instagram",
+   "facebook"
+  ],
+  "cuando": "2027-01-01T11:00:00-03:00",
+  "aprobado": true,
+  "texto": "Primero de enero y ya no queda ninguna en pie 😂\nEl gimnasio, la dieta, tu ex... y el perfume bueno.\n¿Cuál rompiste primero? 👇\n\n#añonuevo #humorargentino #perfumes"
+ },
+ {
+  "id": "2027-01-01-tres_perfumes",
+  "tipo": "reel",
+  "archivo": "reels/tres_perfumes.mp4",
+  "redes": [
+   "instagram",
+   "facebook"
+  ],
+  "cuando": "2027-01-01T18:00:00-03:00",
+  "aprobado": true,
+  "texto": "Una noche, tres perfumes y solo podés usar uno.\n1️⃣ 9 PM 2️⃣ Club de Nuit 3️⃣ Khamrah\nComentá tu número 👇\n\n#perfumesarabes #perfumes #perfumesargentina",
+  "producto": [
+   {
+    "url": "https://valmonperfumes.com/perfumes/9-pm-89e70546/"
+   },
+   {
+    "url": "https://valmonperfumes.com/perfumes/club-de-nuit-intense-man-94c03ae7/"
+   },
+   {
+    "url": "https://valmonperfumes.com/perfumes/khamrah-e18e9bef/"
+   }
+  ]
+ },
+ {
+  "id": "2027-01-02-ascensor",
+  "tipo": "reel",
+  "archivo": "reels/ascensor.mp4",
+  "redes": [
+   "instagram",
+   "facebook"
+  ],
+  "cuando": "2027-01-02T11:00:00-03:00",
+  "aprobado": true,
+  "texto": "Se bajó hace tres pisos y sigue ahí 😂\n1️⃣ El tímido 2️⃣ El justo 3️⃣ El intenso\nConfesá en cuál estás y mandáselo al del tercero 👇\n\n#humorargentino #perfumes #perfumesargentina"
+ },
+ {
+  "id": "2027-01-02-munecas",
+  "tipo": "reel",
+  "archivo": "reels/munecas.mp4",
+  "redes": [
+   "instagram",
+   "facebook"
+  ],
+  "cuando": "2027-01-02T18:00:00-03:00",
+  "aprobado": true,
+  "texto": "Te lo enseñó tu abuela, pero no: las muñecas no se frotan.\nSpray en cada una y manos quietas diez segundos.\nGuardalo para la próxima vez que te perfumes. ¿Cuánto aguantaste? 👇\n\n#perfumes #tipsdeperfumes #perfumesargentina"
+ },
+ {
+  "id": "2027-01-03-no_me_acuerdo",
+  "tipo": "reel",
+  "archivo": "reels/no_me_acuerdo.mp4",
+  "redes": [
+   "instagram",
+   "facebook"
+  ],
+  "cuando": "2027-01-03T11:00:00-03:00",
+  "aprobado": true,
+  "texto": "\"No me acuerdo qué perfume uso.\" Mentira 😂\nLo sabe, lo esconde y encima lo compró el martes.\nMandáselo a ese amigo y volvé a preguntarle 👇\n\n#humorargentino #perfumes #amigos"
+ },
+ {
+  "id": "2027-01-03-cinco_minutos",
+  "tipo": "reel",
+  "archivo": "reels/cinco_minutos.mp4",
+  "redes": [
+   "instagram",
+   "facebook"
+  ],
+  "cuando": "2027-01-03T18:00:00-03:00",
+  "aprobado": true,
+  "texto": "Lo que olés en el local no es lo que te queda a la tarde.\nSalida, corazón y fondo: el que importa es el último.\nGuardalo para antes de comprar. ¿Cuál te enamoró y después te dejó? 👇\n\n#perfumes #tipsdeperfumes #perfumesargentina"
+ },
+ {
+  "id": "2027-01-04-un_poquito",
+  "tipo": "reel",
+  "archivo": "reels/un_poquito.mp4",
+  "redes": [
+   "instagram",
+   "facebook"
+  ],
+  "cuando": "2027-01-04T11:00:00-03:00",
+  "aprobado": true,
+  "texto": "\"¿Me das un poquito?\" y se fue medio frasco 😂\nLa remera, la campera... y la mochila.\nEtiquetá al que siempre pide. Él ya sabe 👇\n\n#humorargentino #perfumes #amigos"
+ },
+ {
+  "id": "2027-01-04-a_ciegas",
+  "tipo": "reel",
+  "archivo": "reels/a_ciegas.mp4",
+  "redes": [
+   "instagram",
+   "facebook"
+  ],
+  "cuando": "2027-01-04T18:00:00-03:00",
+  "aprobado": true,
+  "texto": "Tres preguntas antes de regalar un perfume:\n1️⃣ ¿Cuál se le está terminando?\n2️⃣ ¿Dulce o fresco?\n3️⃣ ¿Para todos los días o para salir?\nCon eso probá el recomendador en valmonperfumes.com, o comentá a quién le regalás y te digo por dónde empezar 👇\n\n#regalos #reyesmagos #perfumes"
+ },
+ {
+  "id": "2027-01-05-reyes_carta",
+  "tipo": "reel",
+  "archivo": "reels/reyes_carta.mp4",
+  "redes": [
+   "instagram",
+   "facebook"
+  ],
+  "cuando": "2027-01-05T11:00:00-03:00",
+  "aprobado": true,
+  "texto": "Queridos Reyes: la pelota ya no. Dormir ocho horas, sí 😂\n¿Qué les pedís vos este año? 👇\n\n#reyesmagos #humorargentino #perfumes"
+ },
+ {
+  "id": "2027-01-05-acerquen_sigan",
+  "tipo": "reel",
+  "archivo": "reels/acerquen_sigan.mp4",
+  "redes": [
+   "instagram",
+   "facebook"
+  ],
+  "cuando": "2027-01-05T18:00:00-03:00",
+  "aprobado": true,
+  "texto": "1️⃣ Khamrah: que se te acerquen.\n2️⃣ Hawas Ice: que te sigan.\nElegí uno solo. La respuesta está en los comentarios, pero primero jugátela 👇\n\n#perfumesarabes #perfumes #perfumesargentina",
+  "producto": [
+   {
+    "url": "https://valmonperfumes.com/perfumes/khamrah-e18e9bef/"
+   },
+   {
+    "url": "https://valmonperfumes.com/perfumes/hawas-ice-36c1aa44/"
+   }
+  ],
+  "comentario": "La respuesta correcta: depende de la hora 😏 De noche y de cerca, Khamrah. De día y en movimiento, Hawas Ice. ¿Le pegaste?"
+ },
+ {
+  "id": "2027-01-06-tres_tipos",
+  "tipo": "reel",
+  "archivo": "reels/tres_tipos.mp4",
+  "redes": [
+   "instagram",
+   "facebook"
+  ],
+  "cuando": "2027-01-06T11:00:00-03:00",
+  "aprobado": true,
+  "texto": "Entraron tres, no robaron nada y dejaron el pasillo perfumado hasta el domingo 🐪\n¿Qué te dejaron anoche los Reyes? 👇\n\n#reyesmagos #humorargentino #perfumes"
+ },
+ {
+  "id": "2027-01-06-edt_edp",
+  "tipo": "reel",
+  "archivo": "reels/edt_edp.mp4",
+  "redes": [
+   "instagram",
+   "facebook"
+  ],
+  "cuando": "2027-01-06T18:00:00-03:00",
+  "aprobado": true,
+  "texto": "EDT: más liviano. EDP: más concentrado.\nY no, el segundo no siempre dura más: también mandan las notas y tu piel.\nGuardalo y andá a mirar tu frasco. ¿Qué tres letras dice? 👇\n\n#perfumes #tipsdeperfumes #perfumesargentina"
+ },
+ {
+  "id": "2027-01-07-no_lo_sentis",
+  "tipo": "reel",
+  "archivo": "reels/no_lo_sentis.mp4",
+  "redes": [
+   "instagram",
+   "facebook"
+  ],
+  "cuando": "2027-01-07T18:00:00-03:00",
+  "aprobado": true,
+  "texto": "Si te lo ponés en el pecho, tu nariz lo borra a los minutos.\nNuca, costado de las orejas, muñecas y arriba de los brazos. Siete u ocho sprays entre los cuatro.\nGuardalo. ¿Cuántos años llevás tirándotelo en el pecho? 👇\n\n#perfumes #tipsdeperfumes #perfumesargentina"
  }
 ]
