@@ -73,5 +73,10 @@
   "estado": "publicado",
   "detalle": "18106556459545106",
   "hora": "2027-01-01T21:03:24+00:00"
+ },
+ "2027-01-01-tres_perfumes:facebook": {
+  "estado": "intento",
+  "detalle": "4610059809253734",
+  "hora": "2027-01-01T21:03:38+00:00"
  }
 }
