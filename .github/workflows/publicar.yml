@@ -32,5 +32,8 @@ jobs:
         env:
           MODO: ${{ inputs.modo || 'publicar' }}
           META_TOKEN: ${{ secrets.META_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           IG_USER_ID: "17841459424727305"
           FB_PAGE_ID: "1434677839738885"

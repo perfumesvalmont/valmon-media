@@ -134,7 +134,56 @@ def confirmar_fb(it, c):
     return r.get("post_id", c)
 
 
-REDES = {"instagram": (preparar_ig, confirmar_ig), "facebook": (preparar_fb, confirmar_fb)}
+YT = "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status"
+
+
+def abrir(req, t=600):
+    """Pedido directo para YouTube: nunca muestra claves, solo el motivo que da Google."""
+    try:
+        return urllib.request.urlopen(req, timeout=t)
+    except urllib.error.HTTPError as e:
+        try:
+            d = json.loads(e.read()); m = d["error"]
+            m = m["message"] if isinstance(m, dict) else f"{m} {d.get('error_description', '')}"
+        except Exception:
+            m = "respuesta no esperada"
+        raise Fallo(f"YouTube HTTP {e.code}: {m}") from None
+    except (urllib.error.URLError, TimeoutError) as e:
+        raise Fallo(f"YouTube sin conexión: {getattr(e, 'reason', e)}") from None
+
+
+def clave_yt():
+    faltan = [k for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN") if not os.environ.get(k, "").strip()]
+    if faltan:
+        raise Fallo("faltan en GitHub Secrets: " + ", ".join(faltan))
+    d = {"client_id": os.environ["YT_CLIENT_ID"].strip(), "client_secret": os.environ["YT_CLIENT_SECRET"].strip(),
+         "refresh_token": os.environ["YT_REFRESH_TOKEN"].strip(), "grant_type": "refresh_token"}
+    k = json.loads(abrir(urllib.request.Request("https://oauth2.googleapis.com/token", urllib.parse.urlencode(d).encode()), 60).read())["access_token"]
+    if os.environ.get("GITHUB_ACTIONS"):
+        print("::add-mask::" + k, flush=True)
+    return k
+
+
+def preparar_yt(it):
+    """Baja el reel y abre la subida; todavía no crea ningún video en el canal."""
+    k = clave_yt()
+    video = abrir(urllib.request.Request(BASE + it["archivo"])).read()
+    meta = {"snippet": {"title": it["titulo"], "description": it["texto"], "categoryId": "22", "defaultLanguage": "es"},
+            "status": {"privacyStatus": it.get("privacidad", "public"), "selfDeclaredMadeForKids": False}}
+    q = urllib.request.Request(YT, json.dumps(meta).encode(), {
+        "Authorization": "Bearer " + k, "Content-Type": "application/json; charset=UTF-8",
+        "X-Upload-Content-Type": "video/mp4", "X-Upload-Content-Length": str(len(video))})
+    it["_yt"] = (abrir(q, 60).headers["Location"], video)
+    return "subida abierta"
+
+
+def confirmar_yt(it, c):
+    url, video = it.pop("_yt")
+    v = json.loads(abrir(urllib.request.Request(url, video, {"Content-Type": "video/mp4"}, method="PUT")).read())
+    return v["id"]
+
+
+REDES = {"instagram": (preparar_ig, confirmar_ig), "facebook": (preparar_fb, confirmar_fb), "youtube": (preparar_yt, confirmar_yt)}
 
 
 def guardar(estado):
@@ -195,7 +244,7 @@ def correr(ahora=None):
             except (Fallo, KeyError) as e:
                 anotar("revisar", e); malos += 1
                 continue
-            if it.get("comentario"):  # si falla, el reel ya salió: solo se anota para dejarlo a mano
+            if it.get("comentario") and red != "youtube":  # si falla, el reel ya salió: solo se anota para dejarlo a mano
                 try:
                     estado[k]["comentario"] = str(post(f"{pub}/comments", message=it["comentario"])["id"])
                 except (Fallo, KeyError) as e:

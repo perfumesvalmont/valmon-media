@@ -66,4 +66,16 @@ class T(unittest.TestCase):
         self.assertEqual(sum("/comments" in u for u, _ in self.llamadas), 2)
         self.falla = "/comments"; self.assertEqual(self.ir([self.item(tipo="reel", archivo="r.mp4", texto="t", comentario="c")]), 0)
         e = self.est()["a:instagram"]; self.assertEqual(e["estado"], "publicado"); self.assertIn("a mano", e["comentario"])
+    def test_youtube(self):
+        pedidos = []
+        def abre(q, t=0):
+            pedidos.append(q); r = mock.Mock(headers={"Location": "https://sube"})
+            r.read.return_value = b'{"access_token":"k","id":"vid"}'; return r
+        it = self.item(tipo="reel", archivo="r.mp4", texto="t", titulo="T", redes=["youtube"])
+        self.assertEqual(self.ir([it]), 1); self.assertEqual(self.est()["a:youtube"]["estado"], "fallo")
+        with mock.patch.dict(os.environ, {"YT_CLIENT_ID": "a", "YT_CLIENT_SECRET": "b", "YT_REFRESH_TOKEN": "c"}), mock.patch.object(p, "abrir", abre):
+            self.assertEqual(self.ir([it]), 0); p.correr(AHORA)
+        self.assertEqual(self.est()["a:youtube"]["detalle"], "vid")
+        self.assertEqual(sum(q.get_method() == "PUT" for q in pedidos), 1)
+        m = json.loads(pedidos[2].data); self.assertFalse(m["status"]["selfDeclaredMadeForKids"]); self.assertEqual(m["snippet"]["title"], "T")
 unittest.main()
