@@ -61,5 +61,16 @@
   "cuando": "2026-12-31T18:00:00-03:00",
   "aprobado": true,
   "texto": "Dos sprays no es perfumarte: es saludar al frasco 👋\n1 nuca · 2 orejas · 2 muñecas · 2 brazos. ¿En el pecho? Nunca.\nGuardalo para esta noche ✨\n\n#añonuevo #perfumes #tipsdeperfumes"
+ },
+ {
+  "id": "2027-01-01-feliz",
+  "tipo": "historia",
+  "archivo": "historias/feliz_2027.jpg",
+  "redes": [
+   "instagram",
+   "facebook"
+  ],
+  "cuando": "2027-01-01T00:30:00-03:00",
+  "aprobado": true
  }
 ]
