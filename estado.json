@@ -83,5 +83,10 @@
   "estado": "publicado",
   "detalle": "18092929295553374",
   "hora": "2027-01-02T14:02:54+00:00"
+ },
+ "2027-01-02-ascensor:facebook": {
+  "estado": "intento",
+  "detalle": "29724738853822928",
+  "hora": "2027-01-02T14:03:13+00:00"
  }
 }
